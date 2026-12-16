@@ -1040,7 +1040,7 @@ function renderIncidents(){
   $('#seg').innerHTML=SEGS.map(([k,l,f])=>`<button data-s="${k}" class="${IF.st===k?'on':''}">${l}<em>${tasks.filter(f).length}</em></button>`).join('');
   const L=incList(),PS=25,pages=Math.max(1,Math.ceil(L.length/PS));IF.page=Math.min(IF.page,pages-1);
   const P=L.slice(IF.page*PS,IF.page*PS+PS);
-  $('#tb').innerHTML=P.length?P.map(t=>{const lv=lvOf(t),w=t.worker&&wk(t.worker);return`<tr data-id="${t.id}" class="${sel===t.id?'sel':''}"><td><input type="checkbox" data-c="${t.id}" ${IF.chk.has(t.id)?'checked':''} aria-label="تحديد"></td><td><b>بؤرة ${t.n}</b><br><span class="idc">${tid(t)}</span></td><td><img loading="lazy" src="${esc(t.crop)}" alt=""></td><td><span class="pill ${lv==='hi'?'p-hi':lv==='md'?'p-md':'p-lo'}">${LV[lv]}</span></td><td><span class="sc" style="${SCB[lv]}">${score(t)}</span><span class="sm mut"> / ${maxS()}</span></td><td><span style="font-size:13px">${t.wtype?esc(t.wtype):'<span class="mut">غير مصنّفة</span>'}</span><br><span class="sm mut">${sizeOf(t)}</span></td><td>${rsHTML(t)||'<span class="mut sm">—</span>'}</td><td>${stPill(t)}</td><td>${w?esc(w.name):'<span class="mut">—</span>'}</td><td>${t.src==='drone'?fmtT(t.t):'—'}</td><td><span class="conf"><i><b style="width:${Math.round(t.conf*100)}%"></b></i>${Math.round(t.conf*100)}%</span></td><td class="sm mut">${t.src==='drone'?'FLT-0001':'رفع يدوي'}</td></tr>`}).join(''):`<tr><td colspan="12"><div class="empty">لا توجد بؤر في هذا التصنيف</div></td></tr>`;
+  $('#tb').innerHTML=P.length?P.map(t=>{const lv=lvOf(t),w=t.worker&&wk(t.worker);return`<tr data-id="${t.id}" class="${sel===t.id?'sel':''}"><td><input type="checkbox" data-c="${t.id}" ${IF.chk.has(t.id)?'checked':''} aria-label="تحديد"></td><td><b>بؤرة ${t.n}</b><br><span class="idc">${tid(t)}</span></td><td><img loading="lazy" src="${esc(t.crop)}" alt=""></td><td><span class="pill ${lv==='hi'?'p-hi':lv==='md'?'p-md':'p-lo'}">${LV[lv]}</span></td><td><span class="sc" style="${SCB[lv]}">${score(t)}</span><span class="sm mut"> / ${maxS()}</span></td><td><span style="font-size:13px">${t.wtype?esc(t.wtype):'<span class="mut">غير مصنّفة</span>'}</span><br><span class="sm mut">${sizeOf(t)}</span></td><td>${rsHTML(t)||'<span class="mut sm">—</span>'}</td><td>${stPill(t)}</td><td>${w?esc(w.name):'<span class="mut">—</span>'}</td><td>${(t.src==='drone'||t.src==='live')?fmtT(t.t):'—'}</td><td><span class="conf"><i><b style="width:${Math.round(t.conf*100)}%"></b></i>${Math.round(t.conf*100)}%</span></td><td class="sm mut">${srcName(t)}</td></tr>`}).join(''):`<tr><td colspan="12"><div class="empty">لا توجد بؤر في هذا التصنيف</div></td></tr>`;
   $('#pg').innerHTML=`<span>عرض ${L.length?IF.page*PS+1:0}–${Math.min(L.length,IF.page*PS+PS)} من ${L.length}</span><span class="acts"><button class="b2" data-p="-1" ${IF.page<=0?'disabled':''}>السابق</button><button class="b2" data-p="1" ${IF.page>=pages-1?'disabled':''}>التالي</button></span>`;
   $('#chkAll').checked=P.length&&P.every(t=>IF.chk.has(t.id));
   IF.chk.forEach(id=>{if(!tasks.find(t=>t.id===id))IF.chk.delete(id)});
@@ -1068,7 +1068,7 @@ function openT(id){sel=id;const t=tasks.find(k=>k.id===id);if(!t)return;
   const vb=fitVB([t,...(ln?[ln[0]]:[])],2,90,420);
   $('#dbody').innerHTML=`<div class="dh"><div><span class="idc">${tid(t)}</span><b id="dTitle">بؤرة ${t.n}</b><div class="acts" style="margin-top:4px;gap:6px"><span class="pill ${lv==='hi'?'p-hi':lv==='md'?'p-md':'p-lo'}">أولوية ${LV[lv]}</span>${stPill(t)}</div></div><button class="iconbtn" id="dClose" aria-label="إغلاق">${ic('x')}</button></div>
   <div class="sect"><h4>الصور من الرحلة</h4><div class="in"><div class="dimgs"><img src="${esc(t.crop)}" alt="لقطة المخلفات مكبّرة"><img src="${esc(t.frame)}" alt="الإطار الكامل"></div></div>
-    <div class="kv" style="border-top:1px solid var(--soft)"><div><span>وقت الرصد</span><b>${t.src==='drone'?fmtT(t.t):'—'}</b></div><div><span>ثقة النموذج</span><b>${Math.round(t.conf*100)}%</b></div><div><span>إطارات الظهور</span><b>${t.frames??1}</b></div><div><span>مؤشر النباتات</span><b>${Math.round(t.veg*100)} / 100</b></div><div><span>مخلفات قريبة</span><b>${t.near}</b></div><div><span>المصدر</span><b>${t.src==='drone'?'FLT-0001':'رفع يدوي'}</b></div></div></div>
+    <div class="kv" style="border-top:1px solid var(--soft)"><div><span>وقت الرصد</span><b>${(t.src==='drone'||t.src==='live')?fmtT(t.t):'—'}</b></div><div><span>ثقة النموذج</span><b>${Math.round(t.conf*100)}%</b></div><div><span>إطارات الظهور</span><b>${t.frames??1}</b></div><div><span>مؤشر النباتات</span><b>${Math.round(t.veg*100)} / 100</b></div><div><span>مخلفات قريبة</span><b>${t.near}</b></div><div><span>المصدر</span><b>${srcName(t)}</b></div></div></div>
   <div class="sect"><h4><span>تصنيف المخلفات</span><span class="pill p-gr nd">الحجم في اللقطة: ${sizeOf(t)}</span></h4><div class="in"><div class="wt">${WTYPES.map(x=>`<button class="${t.wtype===x?'on':''}" data-wt="${esc(x)}">${x}</button>`).join('')}</div><div class="sm mut" style="margin-top:8px">${t.wtype?'صنّفها المشرف · يُستخدم التصنيف لتحديد المعدّة المناسبة ولتدريب النموذج على الأنواع':'النموذج يرصد المخلفات كفئة واحدة، والمشرف يحدد النوع'}</div></div></div>
   <div class="sect"><h4><span>الموقع</span><span class="sm mut" style="direction:ltr">${fmtLL(t)}</span></h4><div class="in"><div class="minimap"><svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid slice">${layers(vb,500,{sel:t.id,line:ln,labels:true,onlyW:x=>ln&&x.id===ln[0].id})}</svg></div><div class="sm mut" style="margin-top:6px">إحداثيات تقديرية لحين مطابقة ملف SRT</div></div></div>
   <div class="sect"><h4><span>درجة الخطر</span><span class="sc" style="${SCB[lv]}">${s} / ${maxS()}</span></h4><div class="in"><div class="calc">
@@ -1256,7 +1256,7 @@ function taskScreen(t){
   if(st!=='verified')s+=`<div class="eta" id="etaLive"></div>`;
   s+=`<img class="pimg" src="${esc(t.after||t.crop)}" alt="لقطة البؤرة" style="margin-top:${st==='verified'?10:0}px">
   <div class="why">${kind.map(x=>`<span class="pill p-bl nd">${esc(x)}</span>`).join('')}${why.map(x=>`<span class="pill p-hi">${x}</span>`).join('')}</div>
-  <div class="pgrid"><div><b>${t.src==='drone'?fmtT(t.t):'—'}</b><span>وقت الرصد في الرحلة</span></div><div><b>${Math.round(t.conf*100)}%</b><span>ثقة النموذج</span></div>
+  <div class="pgrid"><div><b>${(t.src==='drone'||t.src==='live')?fmtT(t.t):'—'}</b><span>وقت الرصد في الرحلة</span></div><div><b>${Math.round(t.conf*100)}%</b><span>ثقة النموذج</span></div>
   <div style="grid-column:1/-1"><b style="direction:ltr;text-align:right;font-size:13px">${fmtLL(t)}</b><span>الإحداثيات</span></div></div>
   <ul class="track">${steps.map((l,i)=>`<li class="${st==='verified'||i<si?'done':i===si?'now':''}"><i>${st==='verified'||i<si?'✓':i+1}</i><b style="font-weight:${i===si?700:500}">${l}</b></li>`).join('')}</ul>`;
   if(st==='assigned')s+=`<button class="b1 bigbtn" data-pa="accept" data-id="${t.id}">قبول المهمة</button><button class="bigbtn" style="margin-top:6px;color:var(--hi)" data-pa="decline" data-id="${t.id}">الاعتذار وتحويلها للعامل التالي</button>`;
@@ -1456,18 +1456,38 @@ $('#rpBar').addEventListener('input',e=>{RP.T=+e.target.value;renderReplay()});
 $('#rpSpd').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;RP.spd=+b.dataset.s;$$('#rpSpd button').forEach(x=>x.classList.toggle('on',x===b))});
 
 /* ---------- live sources ---------- */
-const LVS={src:'rec',stream:null,hls:null,loop:null,busy:false,cnt:0,hi:0};
+const LVS={src:'rec',stream:null,hls:null,loop:null,busy:false,cnt:0,hi:0,tracks:[],t0:0,made:[]};
+const srcName=t=>t.src==='drone'?'FLT-0001':t.src==='live'?'بث مباشر':'رفع يدوي';
+function lvRecord(f,boxes){const now2=performance.now(),W2=f.width,H2=f.height,diag=Math.hypot(W2,H2);
+  const B=boxes.filter(b=>b.conf>=0.45);
+  for(const b of B){const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2;let best=null,bd=1e9;
+    for(const tr of LVS.tracks){const d=Math.hypot(tr.cx-cx,tr.cy-cy);if(d<bd){bd=d;best=tr}}
+    if(best&&bd<0.08*diag){best.cx=cx;best.cy=cy;best.seen=now2;best.hits++;best.box=b;if(b.conf>best.conf)best.conf=b.conf}
+    else LVS.tracks.push({cx,cy,seen:now2,hits:1,box:b,conf:b.conf,id:null})}
+  LVS.tracks=LVS.tracks.filter(tr=>now2-tr.seen<6000);
+  const g=f.getContext('2d');let added=[];
+  for(const tr of LVS.tracks){if(tr.id||tr.hits<2)continue;const b=tr.box;
+    const near=B.filter(o=>o!==b&&Math.hypot((o.x1+o.x2-b.x1-b.x2)/2,(o.y1+o.y2-b.y1-b.y2)/2)<0.12*diag).length;
+    let n=tasks.reduce((m,t)=>Math.max(m,t.n||0),0)+1;const el=(now2-LVS.t0)/1000;const [px,py]=along(Math.min(1,(el%meta.seconds)/meta.seconds));
+    const fc=document.createElement('canvas'),k=Math.min(1,768/W2);fc.width=W2*k;fc.height=H2*k;const fg=fc.getContext('2d');fg.drawImage(f,0,0,fc.width,fc.height);fg.strokeStyle='#FF5A1F';fg.lineWidth=3;fg.strokeRect(b.x1*k,b.y1*k,(b.x2-b.x1)*k,(b.y2-b.y1)*k);
+    const t={id:'L'+Date.now()+Math.random().toString(36).slice(2,6),src:'live',n,t:el,conf:tr.conf,veg:greenRatio(g,b,W2,H2),near,frames:tr.hits,area:((b.x2-b.x1)*(b.y2-b.y1))/(W2*H2),wtype:null,
+      crop:cropURL(f,b,W2,H2),frame:fc.toDataURL('image/jpeg',.75),wadi:false,status:'new',worker:null,after:null,log:[],x:px+(Math.random()-.5)*24,y:py+(Math.random()-.5)*24};
+    logT(t,'رُصدت من البث المباشر');tasks.push(t);tr.id=t.id;LVS.made.push(t.id);added.push(t)}
+  if(added.length){save();renderChrome();lvSide();toast(added.length>1?`رُصدت ${added.length} بؤر جديدة من البث`:`رُصدت بؤرة جديدة ${tid(added[0])} من البث`)}}
+function lvSide(){const L=LVS.made.map(id=>tasks.find(t=>t.id===id)).filter(Boolean),hi=L.filter(t=>lvOf(t)==='hi').length,el=Math.round((performance.now()-LVS.t0)/1000);
+  $('#rpK').innerHTML=`<div><b>${L.length}</b><span>بؤرة سُجّلت من البث</span></div><div><b style="color:var(--hi)">${hi}</b><span>عالية الخطورة</span></div><div><b>${fmtT(el)}</b><span>مدة البث</span></div>`;
+  $('#rpList').innerHTML=L.length?L.slice(-5).reverse().map(t=>qItem(t)).join(''):'<div class="empty">ستظهر هنا البؤر المسجّلة من البث</div>'}
 function lvStop(){clearInterval(LVS.loop);LVS.loop=null;if(LVS.stream){LVS.stream.getTracks().forEach(t=>t.stop());LVS.stream=null}if(LVS.hls){try{LVS.hls.destroy()}catch(e){}LVS.hls=null}const v=$('#lvVid');v.pause();v.removeAttribute('src');v.srcObject=null;v.load()}
 function lvUI(){const r=LVS.src==='rec';$('#rpImg').hidden=!r;$('#rpCtl').hidden=!r;$('#lvVid').hidden=r;$('#lvCv').hidden=r;$('#rtmpBox').hidden=LVS.src!=='rtmp';$('#rpOff').hidden=true;
   $('#recB').className='rec'+(r?'':' onair');$('#recB').lastChild.textContent=r?'إعادة عرض':'مباشر';$('#srcId').textContent=r?'FLT-0001':LVS.src==='cam'?'CAM-01':'RTMP';
   $$('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.src===LVS.src))}
 function lvOff(t,d){const o=$('#rpOff');o.hidden=false;o.innerHTML=`<div><b>${t}</b>${d}</div>`;$('#lvStat').textContent='غير متصل'}
-function lvDetectLoop(){const v=$('#lvVid'),cv=$('#lvCv');LVS.cnt=0;LVS.hi=0;
+function lvDetectLoop(){const v=$('#lvVid'),cv=$('#lvCv');LVS.cnt=0;LVS.hi=0;LVS.tracks=[];LVS.made=[];LVS.t0=performance.now();lvSide();
   LVS.loop=setInterval(async()=>{if(LVS.busy||!v.videoWidth)return;LVS.busy=true;try{
     const f=document.createElement('canvas');f.width=v.videoWidth;f.height=v.videoHeight;f.getContext('2d').drawImage(v,0,0);
     const r=await detect(f,0.35);cv.width=v.videoWidth;cv.height=v.videoHeight;const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.lineWidth=Math.max(2,cv.width/320);
     for(const b of r.boxes){g.strokeStyle='#FF5A1F';g.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);g.fillStyle='#FF5A1F';const fs=Math.max(13,cv.width/60);g.font=`700 ${fs}px sans-serif`;g.fillText(Math.round(b.conf*100)+'%',b.x1+3,Math.max(fs,b.y1-4))}
-    LVS.cnt=r.boxes.length;$('#rpHud').innerHTML=`<span>في الإطار الآن <b>${r.boxes.length}</b></span><span>زمن التحليل <b>${Math.round(r.ms)} ms</b></span>`;
+    lvRecord(f,r.boxes);if(Math.random()<0.3)lvSide();LVS.cnt=r.boxes.length;$('#rpHud').innerHTML=`<span>في الإطار الآن <b>${r.boxes.length}</b></span><span>زمن التحليل <b>${Math.round(r.ms)} ms</b></span>`;
     $('#rpClock').textContent=new Date().toLocaleTimeString('en-GB')}catch(e){}LVS.busy=false},700)}
 async function lvCam(){lvStop();lvUI();$('#lvStat').textContent='جاري الاتصال…';
   try{LVS.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});const v=$('#lvVid');v.srcObject=LVS.stream;await v.play();$('#lvStat').textContent='متصل · كاميرا الجهاز';getModel().then(lvDetectLoop).catch(()=>{})}
