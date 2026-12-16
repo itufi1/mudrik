@@ -1438,7 +1438,7 @@ $('#exportBtn').addEventListener('click',exportReport);
 /* ---------- replay ---------- */
 const RP={T:0,play:false,spd:4,h:null};
 const rpSeq=()=>tasks.filter(t=>t.src==='drone'&&t.status!=='rejected').sort((a,b)=>a.t-b.t);
-function renderReplay(){if(LVS.src!=='rec')return;const S=rpSeq(),T=RP.T,seen=S.filter(t=>t.t<=T);let cur=seen[seen.length-1]||S[0];
+function renderReplay(){if(LVS.src!=='rec')return;if(!isFinite(RP.T))RP.T=0;const S=rpSeq(),T=RP.T,seen=S.filter(t=>t.t<=T);let cur=seen[seen.length-1]||S[0];
   if(cur&&$('#rpImg').dataset.id!==cur.id){$('#rpImg').src=cur.frame;$('#rpImg').dataset.id=cur.id}
   $('#rpClock').textContent=fmtT(T)+' / '+fmtT(meta.seconds);$('#rpBar').max=meta.seconds;$('#rpBar').value=T;$('#rpDur').textContent=fmtT(T);
   const hi=seen.filter(t=>lvOf(t)==='hi').length,win=S.filter(t=>t.t<=T&&t.t>T-8).length;
@@ -1486,9 +1486,10 @@ async function rtConnect(){const url=$('#rtUrl').value.trim(),key=$('#rtKey').va
   lvStop();lvUI();st.textContent='جاري الاتصال بخادم البث…';$('#lvStat').textContent='جاري الاتصال…';const v=$('#lvVid');
   const fail=()=>{st.innerHTML='<span style="color:var(--hi)">تعذّر الوصول لرابط التشغيل</span>';lvOff('لا توجد إشارة من خادم البث','تأكد أن الدرون يبث إلى عنوان الإدخال، وأن خادم الوسائط يتيح رابط HLS للمنصة')};
   const okk=()=>{st.innerHTML='<span style="color:var(--ok)">متصل</span>';$('#lvStat').textContent='متصل · RTMP';getModel().then(lvDetectLoop).catch(()=>{})};
-  const to=setTimeout(fail,9000);
-  try{if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=hls;v.onloadeddata=()=>{clearTimeout(to);okk()};v.onerror=()=>{clearTimeout(to);fail()}}
-   else{const Hls=await loadHlsJs();if(!Hls||!Hls.isSupported())throw 0;LVS.hls=new Hls();LVS.hls.on(Hls.Events.MANIFEST_PARSED,()=>{v.play().catch(()=>{})});LVS.hls.on(Hls.Events.FRAG_LOADED,()=>{clearTimeout(to);if(!LVS.loop)okk()});LVS.hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){clearTimeout(to);fail()}});LVS.hls.loadSource(hls);LVS.hls.attachMedia(v)}}
+  const to=setTimeout(fail,30000);let tries=0;
+  try{let Hls=null;try{Hls=await loadHlsJs()}catch(x){}
+   if(!(Hls&&Hls.isSupported())){if(!v.canPlayType('application/vnd.apple.mpegurl'))throw 0;const tryNative=()=>{v.src=hls+(hls.includes('?')?'&':'?')+'t='+Date.now();v.play().catch(()=>{})};v.onloadeddata=()=>{clearTimeout(to);okk()};v.onerror=()=>{if(tries++<8){st.textContent='بانتظار جاهزية البث… ('+tries+')';setTimeout(tryNative,2000)}else{clearTimeout(to);fail()}};tryNative()}
+   else{LVS.hls=new Hls({manifestLoadingMaxRetry:12,manifestLoadingRetryDelay:1500,levelLoadingMaxRetry:12,fragLoadingMaxRetry:8,liveSyncDurationCount:2});LVS.hls.on(Hls.Events.MANIFEST_PARSED,()=>{v.play().catch(()=>{})});LVS.hls.on(Hls.Events.FRAG_LOADED,()=>{clearTimeout(to);if(!LVS.loop)okk()});LVS.hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&tries<8){tries++;st.textContent='بانتظار جاهزية البث… ('+tries+')';setTimeout(()=>{try{LVS.hls.loadSource(hls);LVS.hls.startLoad()}catch(x){}},2000);return}if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&tries<8){tries++;LVS.hls.recoverMediaError();return}clearTimeout(to);fail()});LVS.hls.loadSource(hls);LVS.hls.attachMedia(v)}}
   catch(e){clearTimeout(to);fail()}}
 $('#srcSeg').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;LVS.src=b.dataset.src;if(RP.play)rpToggle(false);
   if(LVS.src==='rec'){lvStop();lvUI();$('#lvStat').textContent='غير متصل';renderReplay()}else if(LVS.src==='cam')lvCam();else{lvStop();lvUI();rtLoad();lvOff('بث RTMP غير متصل','أدخل إعدادات خادم البث بالأسفل ثم اضغط «حفظ واتصال»')}});
